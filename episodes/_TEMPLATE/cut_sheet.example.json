@@ -1,0 +1,28 @@
+{
+  "_how": [
+    "One entry per social clip. All times are MASTER-CAM seconds from `smys.py plan` (the [mm:ss.ss] in transcript_timed.txt).",
+    "ranges: coarse keep-regions. With tighten=true the toolkit removes pauses > gap_max and filler words inside them automatically.",
+    "kind: featurebug | skillissue | interview  (sets header text, file label, default overlays).",
+    "cuts: alternate (wide/zoom on master cam) | wide | zoom | cams (A/B real angles) | cams-zoom.",
+    "overlays: topic + verdict tags, in master time. verdict colours: FEATURE green, BUG red (see styles/smys.json).",
+    "fixes: either {\"wrongword\": \"rightword\"} or [{\"at\": master_sec, \"text\": \"replacement\"}].",
+    "formats: subset of [\"9x16\", \"16x9\"]. skip: true leaves a clip out of a render."
+  ],
+  "clips": [
+    {
+      "id": "01",
+      "slug": "RapidFire",
+      "kind": "featurebug",
+      "hook": "Is this a feature or a bug? Dictation.",
+      "ranges": [[442.1, 480.5], [482.8, 505.0]],
+      "tighten": true,
+      "cuts": "alternate",
+      "overlays": [
+        {"topic": "DICTATION", "verdict": "FEATURE", "from": 443.4, "verdict_from": 444.2, "to": 447.0},
+        {"topic": "DUMB PHONES", "verdict": "FEATURE", "from": 447.0, "to": 480.5}
+      ],
+      "fixes": {"future": "feature"},
+      "formats": ["9x16", "16x9"]
+    }
+  ]
+}

@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SMYS Studio</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="/style.css">
+<style>
+/* app-only additions */
+.video{aspect-ratio:9/16;max-width:100%;background:#000;border:1px solid var(--line);width:100%;display:block;object-fit:cover}
+.video.w{aspect-ratio:16/9}
+.toast{position:fixed;left:50%;bottom:64px;transform:translateX(-50%);background:var(--fg);color:var(--paper);font-family:var(--mono);font-size:12px;letter-spacing:.06em;padding:8px 14px;z-index:7;opacity:0;transition:opacity .2s}
+.toast.on{opacity:1}
+.log{font-family:var(--mono);font-size:11px;line-height:1.5;color:var(--fg-2);background:var(--bg);border:1px solid var(--line);padding:10px 12px;max-height:160px;overflow:auto;white-space:pre-wrap;margin-top:12px}
+.empty{color:var(--fg-3);font-size:13px;padding:8px 0}
+.strip{position:relative;width:100%;aspect-ratio:3200/360;height:auto;background:#000 no-repeat;background-size:100% 100%;border:1px solid var(--line);margin-top:12px;max-width:100%}
+/* footage cards + analyze rows: uniform, nothing overflows */
+.files{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}
+.file{min-height:96px;min-width:0}
+.file .t{overflow-wrap:anywhere;word-break:break-word;line-height:1.3}
+.file .m{overflow-wrap:anywhere;line-height:1.45}
+.file .m.role{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:var(--fg-3)}
+.prog{grid-template-columns:200px 1fr auto}
+.prog .k{white-space:nowrap}
+.prog .v{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:46ch}
+@media (max-width:760px){.prog{grid-template-columns:1fr}.prog .k,.prog .v{white-space:normal;max-width:none}}
+.kbd{font-family:var(--mono);font-size:11px;color:var(--fg-3)}
+.cropbox{position:absolute;top:0;bottom:0;border:2px solid var(--accent);box-sizing:border-box}
+.newform{display:grid;grid-template-columns:70px 1fr;gap:8px;padding:12px 18px;border-bottom:1px solid var(--line)}
+.newform input{font:12px var(--mono);border:1px solid var(--line-2);background:var(--bg);color:var(--fg);padding:5px 8px;width:100%}
+.mom .fixline{margin-top:6px}
+.qa .n{display:block;margin-top:3px}
+.qa .n b{font-weight:600}
+.gal{position:fixed;inset:0;z-index:8;background:rgba(250,250,249,.96);display:grid;grid-template-rows:1fr auto;grid-template-columns:56px 1fr 56px;align-items:center;justify-items:center}
+.gal[hidden]{display:none}
+.galFig{grid-column:2;margin:0;max-height:calc(100vh - 150px);display:flex;flex-direction:column;align-items:center;gap:10px}
+.galFig img{max-height:max(240px,calc(100vh - 400px));max-width:min(90vw,calc((100vh - 190px) * .8));border:1px solid var(--line);background:#fff}
+.galFig figcaption{display:flex;gap:16px;font-family:var(--mono);font-size:12px;letter-spacing:.06em;color:var(--fg-2)}
+.galFig figcaption .mono{color:var(--fg-3);font-size:11px}
+.galBtn{font-family:var(--mono);font-size:28px;color:var(--fg-2);width:44px;height:44px;line-height:44px;text-align:center}
+.galBtn:hover{color:var(--accent)}
+#galClose{position:absolute;top:10px;right:14px}
+.galNav{grid-row:1}
+#galPrev{grid-column:1}#galNext{grid-column:3}
+.galStrip{grid-column:1/-1;grid-row:2;display:flex;gap:8px;padding:12px 16px 16px;overflow-x:auto;max-width:100vw}
+.galThumb{flex:0 0 56px;height:70px;background-size:cover;border:2px solid var(--line);opacity:.6}
+.galThumb[aria-current="true"]{border-color:var(--accent);opacity:1}
+.busy{display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--accent)}
+.busy .dot{width:7px;height:7px;border-radius:50%;background:var(--accent);animation:blink 1.1s steps(2) infinite}
+.rc.running{outline:1px solid var(--accent)}
+.bar.run i{transition:width .6s ease;background:var(--accent)}
+.bar.run{background:var(--accent-soft)}
+@media (prefers-reduced-motion:reduce){.busy .dot,.bar.run i{animation:none}}
+/* clip cards */
+.rc{align-self:start}
+.thumb{display:block;width:100%;aspect-ratio:9/16;max-width:100%;background:#000 center/cover no-repeat;border:1px solid var(--line);padding:0;position:relative;cursor:pointer}
+.thumb.w{aspect-ratio:16/9}
+.thumb.empty{background:var(--bg);cursor:default;display:grid;place-items:center}
+.thumb .playico{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.9);color:#111;display:grid;place-items:center;font-size:14px;padding-left:3px;opacity:.9}
+.thumb:hover .playico{background:var(--accent);color:#fff}
+.rc .t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rc .chips{min-height:22px}
+.chip{cursor:default}
+button.chip{cursor:pointer}
+button.chip:hover{border-color:var(--fg);color:var(--fg)}
+.chip.warn{border-color:var(--bug);color:var(--bug)}
+.bad{color:var(--bug)}
+.btn.sm{padding:5px 8px;font-size:10px;text-decoration:none}
+.clamp{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* modal */
+.modal{position:fixed;inset:0;z-index:9;background:rgba(17,17,17,.35);display:grid;place-items:center;padding:16px}
+.modal[hidden]{display:none}
+.mbox{background:var(--paper);border:1px solid var(--line);width:min(760px,100%);max-height:calc(100vh - 32px);display:flex;flex-direction:column}
+.mhead{padding:18px 22px 10px;border-bottom:1px solid var(--line)}
+.mtop{display:flex;gap:18px;align-items:flex-start}
+.mvid{flex:0 0 150px;width:150px;aspect-ratio:9/16;background:#000;border:1px solid var(--line);object-fit:cover}
+.mvid.w{flex-basis:240px;width:240px;aspect-ratio:16/9}
+.tlink{font-family:var(--mono);font-size:11px;color:var(--accent);text-decoration:underline dotted;padding:0;cursor:pointer}
+.tlink:hover{color:var(--fg)}
+.qalist li .tlink{grid-row:1/3;padding-top:2px;text-align:left}
+@media (max-width:560px){.mtop{flex-direction:column}.mvid{width:120px;flex-basis:auto}}
+.mhead .id{font-family:var(--mono);font-size:11px;letter-spacing:.08em;color:var(--fg-2)}
+.mhead .id b{color:var(--accent);font-weight:500}
+.mhead h2{font-family:var(--mono);font-size:18px;font-weight:600;margin:6px 0 2px}
+.mhead .hook{margin:0;color:var(--fg-2);font-size:13px}
+.mbody{padding:6px 22px 10px;overflow:auto;display:flex;flex-direction:column;gap:14px}
+.mbody section{padding-top:12px;border-top:1px solid var(--line)}
+.mbody section:first-child{border-top:0}
+.mbody h3{margin:0 0 8px;font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;font-weight:500;color:var(--fg-2)}
+.mbody p{margin:0 0 8px;font-size:14px;line-height:1.5}
+.qalist,.notelist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.qalist li{display:grid;grid-template-columns:52px 1fr;gap:4px 10px;font-size:13px;line-height:1.45;padding-left:8px;border-left:2px solid var(--line-2)}
+.qalist li .mono{font-size:11px;color:var(--fg-3);grid-row:1/3;padding-top:2px}
+.qalist li b{font-weight:600;color:var(--fg)}
+.qalist li.sev-fix{border-left-color:var(--bug)}
+.qalist li.sev-consider{border-left-color:var(--accent)}
+.notelist li{font-size:13px;line-height:1.45}
+.notelist.done li{color:var(--fg-2)}
+.noteadd{display:flex;gap:8px;margin-top:10px}
+.noteadd input{flex:1;font:13px var(--sans);border:1px solid var(--line-2);background:var(--bg);color:var(--fg);padding:8px 10px}
+.mfoot{padding:12px 22px 16px;border-top:1px solid var(--line);display:flex;gap:8px;flex-wrap:wrap}
+.status .stop{margin-left:12px;font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--accent-ink);border:1px solid rgba(255,255,255,.7);padding:4px 10px}
+.status .stop:hover{background:var(--accent-ink);color:var(--accent)}
+.notes{display:flex;flex-direction:column;gap:2px}
+.noteline{font-size:12px;color:var(--accent);font-family:var(--mono)}
+.sev-fix{color:var(--bug)} .sev-consider{color:var(--accent)} .sev-fyi{color:var(--fg-3)}
+</style>
+</head>
+<body>
+<header class="top">
+  <button class="side-toggle" id="sideToggle" aria-expanded="true" aria-controls="side" title="Episodes">☰</button>
+  <div class="brand">SMYS<i>·</i></div>
+  <span class="lbl" id="crumb" style="letter-spacing:.1em"></span>
+  <div class="right"><span class="lbl" id="drive"></span><div class="avatar">J</div></div>
+</header>
+
+<div class="wrap">
+<aside class="side" id="side">
+  <div class="side-head"><span class="lbl">Episodes</span><span class="lbl" id="epcount"></span></div>
+  <nav id="eplist"></nav>
+  <button class="ep new" id="newBtn">+ new episode</button>
+  <form class="newform" id="newForm" hidden>
+    <label class="lbl" for="nNum">No.</label><input id="nNum" placeholder="04">
+    <label class="lbl" for="nSlug">Slug</label><input id="nSlug" placeholder="Guest">
+    <label class="lbl" for="nGuest">Guest</label><input id="nGuest" placeholder="Guest Name">
+    <label class="lbl" for="nCo">Company</label><input id="nCo" placeholder="">
+    <span></span><button class="btn primary" type="submit">Create</button>
+  </form>
+  <p class="side-note">Reads <span class="mono">episodes/</span> on the drive. A new folder shows up here on its own.</p>
+</aside>
+
+<main class="page" id="page">
+  <h1 id="title">—</h1>
+  <p class="sub" id="subtitle">Footage in, clips and carousel out. Each step runs on its own; tick the moments you want in between.</p>
+  <section class="step" id="s1"></section>
+  <section class="step" id="s2"></section>
+  <section class="step" id="s3"></section>
+  <section class="step" id="s4"></section>
+  <section class="step" id="s5"></section>
+  <section class="step" id="s5q"></section>
+  <section class="step" id="s6"></section>
+</main>
+</div>
+
+<footer class="status"><span id="clock"></span><span>·</span><span id="stline">IDLE</span><span>·</span><span id="stname"></span><span id="stills"></span><button class="stop" id="stopBtn" hidden>■ stop</button></footer>
+<div class="toast" id="toast"></div>
+<div class="modal" id="modal" hidden><div class="mbox"><div class="mhead" id="mHead"></div><div class="mbody" id="mBody"></div><div class="mfoot" id="mFoot"></div></div></div>
+<div class="gal" id="gal" hidden>
+  <button class="galBtn" id="galClose" aria-label="close">×</button>
+  <button class="galBtn galNav" id="galPrev" aria-label="previous">‹</button>
+  <figure class="galFig"><img id="galImg" alt=""><figcaption><span id="galCap"></span><span id="galFile" class="mono"></span><span class="btns" style="margin-left:auto"><a id="galDl" class="btn sm quiet" href="#" download>⬇ this image</a><a id="galDlSet" class="btn sm quiet" href="#" download>⬇ whole set (zip)</a></span></figcaption>
+    <div id="galLines" class="galLines"></div>
+    <div id="galOpen" class="notes" style="width:min(90vw,520px)"></div><input class="fix" id="galNote" style="width:min(90vw,520px)" placeholder="note on this slide"></figure>
+  <button class="galBtn galNav" id="galNext" aria-label="next">›</button>
+  <div class="galStrip" id="galStrip"></div>
+</div>
+<script src="/app.js"></script>
+</body>
+</html>

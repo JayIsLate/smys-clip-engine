@@ -1,0 +1,32 @@
+# Allowlist: nothing on this drive is published unless it is named here.
+# Footage, transcripts, episode folders, keys, LUTs, SFX and the show's logo all stay out.
+/*
+!/.gitignore
+!/README.md
+!/.env.example
+!/SMYS.command
+!/_toolkit/
+!/episodes/
+
+/_toolkit/*
+!/_toolkit/*.py
+!/_toolkit/setup.sh
+!/_toolkit/app/
+!/_toolkit/styles/
+!/_toolkit/fonts/
+!/_toolkit/models/
+
+/_toolkit/styles/*
+!/_toolkit/styles/smys.json
+/_toolkit/fonts/OONeureal*
+
+/episodes/*
+!/episodes/_TEMPLATE/
+
+__pycache__/
+*.pyc
+._*
+.DS_Store
+.env
+.env.*
+!.env.example

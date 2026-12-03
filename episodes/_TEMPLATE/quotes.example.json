@@ -1,0 +1,20 @@
+{
+  "_how": [
+    "One entry per carousel slide (1080x1350). frames: 1 = full-bleed single, 2 = exchange/stack, 3 = three-beat stack.",
+    "photo: filename (or unique prefix) inside in/photos. focus: [x, y] 0-1, where to centre the crop (keep faces clear of the caption at the bottom).",
+    "color: white | yellow (per frame or per slide). Two-speaker exchanges: Jules white, guest yellow.",
+    "Quotes must be in transcript order within a slide and come from one stretch of conversation — no stitching lines from different sections."
+  ],
+  "slides": [
+    {
+      "id": "01",
+      "slug": "EightPeople",
+      "color": "yellow",
+      "frames": [
+        {"photo": "IMG_2761", "text": "I've worn a lot of different hats.", "focus": [0.5, 0.35]},
+        {"photo": "IMG_2770", "text": "When I joined, we were eight people.", "focus": [0.5, 0.35]},
+        {"photo": "IMG_2775", "text": "We're now 1,200 people.", "focus": [0.5, 0.35]}
+      ]
+    }
+  ]
+}

@@ -1,0 +1,392 @@
+{
+ "_about": "SMYS social style. Brand-level defaults; layered as brand -> presets.<name> -> episode.json 'style' -> cut_sheet clip 'style' (deep merge). Bump style_version on brand changes and archive the old file in styles/_history/.",
+ "fps": "24000/1001",
+ "font": "Liberation Sans",
+ "font_file_bold": "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf",
+ "captions": {
+  "max_words": 3,
+  "max_chars": 16,
+  "break_gap": 0.45,
+  "min_show": 0.18,
+  "pop_in": true,
+  "fillers": [
+   "um",
+   "uh",
+   "uhm",
+   "umm",
+   "hmm",
+   "mm"
+  ],
+  "9x16": {
+   "size": 108,
+   "outline": 8,
+   "margin_v": 440
+  },
+  "16x9": {
+   "size": 64,
+   "outline": 6,
+   "margin_v": 90
+  },
+  "color": "&H00FFFFFF",
+  "outline_color": "&H00000000",
+  "burn_16x9": true,
+  "mode": "words",
+  "bold": true,
+  "shadow": 0,
+  "blur": 0,
+  "fade_ms": 0,
+  "hold": 0.35,
+  "case": "as-is",
+  "strip_end_punct": false,
+  "margin_h": 80
+ },
+ "overlays": {
+  "header": {
+   "9x16": {
+    "size": 64,
+    "margin_v": 250
+   },
+   "16x9": {
+    "size": 44,
+    "margin_v": 60
+   },
+   "fill": "&H00000000",
+   "box": "&H00FFFFFF",
+   "outline": 14
+  },
+  "topic": {
+   "9x16": {
+    "size": 54,
+    "margin_v": 360
+   },
+   "16x9": {
+    "size": 38,
+    "margin_v": 140
+   },
+   "fill": "&H00FFFFFF",
+   "box": "&H00000000",
+   "outline": 12
+  },
+  "verdict": {
+   "9x16": {
+    "size": 64,
+    "margin_v": 455
+   },
+   "16x9": {
+    "size": 44,
+    "margin_v": 205
+   },
+   "fill": "&H00FFFFFF",
+   "outline": 14
+  },
+  "verdict_colors": {
+   "FEATURE": "&H0045C522",
+   "BUG": "&H004444EF",
+   "SKILL ISSUE": "&H004444EF",
+   "NOT A SKILL ISSUE": "&H0045C522",
+   "_default": "&H00000000",
+   "MIXED": "&H0000A5FF",
+   "_hex": "FEATURE #22C545 \u00b7 BUG #EF4444 \u00b7 MIXED #FFA500"
+  },
+  "kinds": {
+   "featurebug": {
+    "header": "FEATURE OR BUG?",
+    "label": "FeatureBug"
+   },
+   "skillissue": {
+    "header": "SKILL ISSUE?",
+    "label": "SkillIssue"
+   },
+   "interview": {
+    "header": null,
+    "label": "Clip"
+   },
+   "conversation": {
+    "header": null,
+    "label": "Clip"
+   }
+  }
+ },
+ "edit": {
+  "gap_max": 0.12,
+  "pad_before": 0.04,
+  "pad_after": 0.05,
+  "min_segment": 0.3,
+  "fade_ms": 10,
+  "zoom_factor": 0.52,
+  "zoom_y": 60,
+  "default_cuts": "alternate",
+  "grade": null,
+  "shot_pacing": "speech",
+  "shot_target": 3.0,
+  "shot_min": 2.0,
+  "shot_max": 5.0,
+  "_shots": "shot_pacing: speech = hold a framing ~shot_target s and switch on a phrase end / pause (never < shot_min, never > shot_max); every-cut = switch at every segment (old behaviour).",
+  "dedupe_takes": true,
+  "_dedupe": "remove stutters and restarted lines (keeps the second take). Off in the twitter preset (one continuous take).",
+  "wide_version": true,
+  "_wide_version": "also render <name>_NoCaptions_Wide.mp4: no captions, no punch-ins",
+  "max_clip_s": 100,
+  "_max_clip_note": "hard cap: a clip longer than this is never rendered (social clips are 30-90 s)",
+  "base_zoom": 0.78,
+  "face_y": 0.4,
+  "_framing": "9:16 base shot = base_zoom of the source height centred on the speaker's face (face_y down the frame); punch-in = zoom_factor, same centre. zoom_y is no longer used.",
+  "face_hold": 0.06,
+  "face_track": true,
+  "_face_track": "face_track: find the speaker's face per segment with OpenCV (falls back to Gemini's episode position). face_hold: ignore moves smaller than this fraction of the frame so same-speaker cuts don't jitter.",
+  "turn_min": 1.0,
+  "_turn_min": "a speaker turn shorter than this (s) never switches the crop \u2014 short interjections stay on the person talking",
+  "output": "source",
+  "_output": "source = one clean full-res excerpt of the master per clip (clips/source/, finished in Edits). full = the old captioned 9:16 / 16:9 pipeline with speaker-follow crops and punch-ins."
+ },
+ "frame": {
+  "9x16": {
+   "w": 1080,
+   "h": 1920
+  },
+  "16x9": {
+   "w": 1920,
+   "h": 1080
+  }
+ },
+ "encode": {
+  "crf": 18,
+  "preset": "medium",
+  "abr": "192k",
+  "loudnorm": "loudnorm=I=-14:TP=-1.5:LRA=11",
+  "seg_crf": 14,
+  "seg_preset": "veryfast"
+ },
+ "transcribe": {
+  "model": "distil-large-v3",
+  "fallback_model": "small",
+  "compute_type": "int8",
+  "beam_size": 5,
+  "language": "en",
+  "prompt": "Show Me Your Stack, an interview with Jules about AI tools. Segments: Feature or Bug? Skill Issue. Hot take.",
+  "vocab": [
+   "Jules",
+   "Feature or bug",
+   "Skill issue",
+   "ChatGPT",
+   "Claude",
+   "Codex",
+   "Cursor",
+   "Notion",
+   "Waymo",
+   "dictation",
+   "dumb phones",
+   "launch videos",
+   "local context maxing",
+   "multi-agent"
+  ]
+ },
+ "audio": {
+  "bed_db": -8,
+  "_about": "camera mic level under the lav (dB). Keeps Jules' questions audible. Full level wherever the lav has no coverage."
+ },
+ "carousel": {
+  "w": 1080,
+  "h": 1350,
+  "gap": 0,
+  "layouts": {
+   "1": {
+    "frame_h": 1350,
+    "font": 46
+   },
+   "2": {
+    "frame_h": 672,
+    "font": 40
+   },
+   "3": {
+    "frame_h": 446,
+    "font": 36
+   }
+  },
+  "colors": {
+   "white": "#FFFFFF",
+   "yellow": "#FFD60A"
+  },
+  "stroke": 2,
+  "side_pad": 60,
+  "bottom_pad": 34,
+  "line_height": 1.2,
+  "font_file": "/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf",
+  "_font_note": "quote slides use the same face, weight, stroke and padding as the conversation sets (convo) so the two carousel formats match"
+ },
+ "naming": {
+  "clip": "SMYS_{guest}_{label}_{id}_{slug}",
+  "carousel": "SMYS_{guest}_Carousel_{id}_{slug}"
+ },
+ "style_version": "2026.11.25-1",
+ "formats": [
+  "9x16",
+  "16x9"
+ ],
+ "presets": {
+  "_about": "Named looks a clip or episode can opt into with \"preset\": \"<name>\". Only the keys listed override the brand defaults.",
+  "twitter": {
+   "_about": "Conversational 16:9 for X/Twitter: static two-shot (cam C if present), one continuous take, light tightening only, no header/tags, sentence-length captions in plain regular sans with a soft shadow.",
+   "formats": [
+    "16x9"
+   ],
+   "captions": {
+    "mode": "phrase",
+    "max_chars": 88,
+    "break_gap": 0.6,
+    "hold": 0.6,
+    "min_show": 0.8,
+    "pop_in": false,
+    "fade_ms": 80,
+    "bold": false,
+    "font": "Liberation Sans",
+    "case": "lower-first",
+    "strip_end_punct": true,
+    "16x9": {
+     "size": 66,
+     "outline": 0,
+     "margin_v": 80
+    },
+    "shadow": 2,
+    "blur": 1.5,
+    "shadow_color": "&H60000000",
+    "margin_h": 180,
+    "wrap_style": 0
+   },
+   "edit": {
+    "gap_max": 0.6,
+    "default_cuts": "wide",
+    "pad_before": 0.08,
+    "pad_after": 0.12,
+    "dedupe_takes": false
+   }
+  }
+ },
+ "broll": {
+  "width": 0.8,
+  "y": 0.12,
+  "_about": "b-roll cards from in/broll/, listed per clip as broll:[{image,from,to}] in master seconds; default 3 s if no 'to'."
+ },
+ "font_file_bold_italic": "/usr/share/fonts/truetype/liberation/LiberationSans-BoldItalic.ttf",
+ "convo": {
+  "_about": "Conversation carousel: two or three video frames per slide, one spoken line each, cropped toward the speaker. layout stack = two 16:9 frames stacked (Auntie-style); stack3 = three (set per_slide: 3 on a set); side = two portrait crops side by side. With episode.role_cams a line without cam is grabbed from its speaker's single.",
+  "w": 1080,
+  "h": 1350,
+  "gap": 0,
+  "lead": 0.25,
+  "layouts": {
+   "stack": {
+    "frame_w": 1080,
+    "frame_h": 675,
+    "font": 34,
+    "side_pad": 60,
+    "bottom_pad": 34,
+    "zoom": 0.62,
+    "face_frac": 0.15,
+    "face_y": 0.38
+   },
+   "stack3": {
+    "frame_w": 1080,
+    "frame_h": 450,
+    "font": 30,
+    "side_pad": 48,
+    "bottom_pad": 26,
+    "zoom": 0.62,
+    "face_frac": 0.13,
+    "face_y": 0.4
+   },
+   "side": {
+    "frame_w": 537,
+    "frame_h": 1350,
+    "font": 30,
+    "side_pad": 28,
+    "bottom_pad": 44,
+    "zoom": 1.0,
+    "face_frac": 0.3,
+    "face_y": 0.36
+   },
+   "single": {
+    "frame_w": 1080,
+    "frame_h": 1350,
+    "font": 40,
+    "side_pad": 60,
+    "bottom_pad": 60,
+    "zoom": 0.62,
+    "face_frac": 0.17,
+    "face_y": 0.36
+   }
+  },
+  "font_file": "DejaVuSansMono.ttf",
+  "stroke": 0,
+  "line_height": 1.2,
+  "colors": {
+   "white": "#FFFFFF",
+   "yellow": "#FFD60A"
+  },
+  "logo": "logo_white.png",
+  "logo_width": 170,
+  "logo_pad": 34,
+  "pick": {
+   "offsets": [
+    -1.0,
+    -0.6,
+    -0.3,
+    0.0,
+    0.3,
+    0.6,
+    1.0,
+    1.5,
+    2.0
+   ]
+  },
+  "logo_shadow": false,
+  "shadow": true,
+  "box": {
+   "speakers": [
+    "jules"
+   ],
+   "color": "#0000F0",
+   "opacity": 1.0,
+   "text_color": "#FFFFFF",
+   "pad_x": 14,
+   "pad_y": 5,
+   "radius": 4,
+   "stroke": 0,
+   "shadow": false,
+   "_about": "house carousel style: Jules's lines in white DejaVu Sans Mono on #0000F0 boxes, guest lines white mono with a soft shadow, no outlines"
+  },
+  "quotes_highlight": "#FFFFFF"
+ },
+ "gemini": {
+  "_about": "Second editor. Key from GEMINI_API_KEY env or SMYS/.env. The proxy is sent in segment_s pieces (overlapping by overlap_s) so progress is visible per piece. model 'auto' = newest plain Flash the key can use.",
+  "model": "auto",
+  "segment_s": 300,
+  "fps": 1,
+  "max_moments": 14,
+  "overlap_s": 15
+ },
+ "proxy": {
+  "_about": "720p H.264 proxies per cam in master time, built in resumable chunks; the only video Gemini and the app ever see. hwaccel auto uses VideoToolbox when ffmpeg has it (Mac Terminal); the Claude shell falls back to software.",
+  "height": 720,
+  "crf": 28,
+  "preset": "veryfast",
+  "chunk_s": 120,
+  "abr": "96k",
+  "hwaccel": "auto"
+ },
+ "claude": {
+  "_about": "First editor (writes cut_sheet.json + quotes.json from the transcripts). Key ANTHROPIC_API_KEY in SMYS/.env.",
+  "model": "claude-opus-5-5",
+  "max_tokens": 24000,
+  "thinking": "off"
+ },
+ "source": {
+  "handle_s": 0.5,
+  "vcodec": "auto",
+  "bitrate": "40M",
+  "crf": 16,
+  "scale": null,
+  "_how": "handle_s = extra seconds kept each side of the clip range for trimming in Edits. vcodec auto = Apple VideoToolbox h264 when ffmpeg has it (bitrate), else x264 (crf). scale = e.g. 1920 to downscale; null keeps the source resolution. apply_look = bake the episode Look (LUT + sliders) into the excerpt; false = untouched camera colour.",
+  "apply_look": false
+ }
+}

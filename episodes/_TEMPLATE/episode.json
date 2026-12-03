@@ -1,0 +1,11 @@
+{
+  "number": 0,
+  "slug": "Guest",
+  "guest": "Guest Name",
+  "company": "",
+  "master": "A",
+  "cams": {},
+  "sync": {},
+  "audio": {"use": null},
+  "notes": "cams/sync/audio are filled by `smys.py intake`. After intake: look at _work/frames_<cam>.jpg and set cams.<X>.crop_9x16.x so the guest sits centred in the 9:16 crop (crop width is fixed at 9/16 of frame height). Set a cam's role to 'alt' to allow 'cuts': 'cams' in the cut sheet. Add \"locked\": true to a sync entry to stop intake from recomputing it."
+}
